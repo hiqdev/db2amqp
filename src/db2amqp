@@ -69,7 +69,12 @@ function createPDO()
     $user = $_ENV['DB_USER'] ?? 'postgres';
     $password = $_ENV['DB_PASSWORD'] ?? 'postgres';
 
-    return new PDO("$type:host=$host;port=$port;dbname=$name", $user, $password);
+    $dsn = "$type:host=$host;port=$port;dbname=$name";
+
+    // PHP 8.4+: PDO::connect() returns the driver subclass (Pdo\Pgsql for pgsql).
+    return method_exists(PDO::class, 'connect')
+        ? PDO::connect($dsn, $user, $password)
+        : new PDO($dsn, $user, $password);
 }
 
 function createAMQP()
