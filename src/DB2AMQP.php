@@ -62,7 +62,10 @@ class DB2AMQP
 
     protected function getNotify(): ?string
     {
-        $data = $this->pdo->pgsqlGetNotify(PDO::FETCH_ASSOC, 10000);
+        // PDO::pgsqlGetNotify() is deprecated since PHP 8.5; Pdo\Pgsql (PHP 8.4+) has getNotify().
+        $data = $this->pdo instanceof \Pdo\Pgsql
+            ? $this->pdo->getNotify(PDO::FETCH_ASSOC, 10000)
+            : $this->pdo->pgsqlGetNotify(PDO::FETCH_ASSOC, 10000);
         if ($data === false) {
             return null;
         }
